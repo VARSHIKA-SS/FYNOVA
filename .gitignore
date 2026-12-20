@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FYNOVA datasets and trained models
+data/raw/
+data/processed/
+data/external/
+models/trained/
+
+# Python virtual environment
+.venv/
+
+# Environment secrets
+.env
