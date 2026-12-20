@@ -1,0 +1,16 @@
+numpy
+pandas
+scipy
+scikit-learn
+statsmodels
+matplotlib
+seaborn
+jupyter
+ipykernel
+sqlalchemy
+pymysql
+fastapi
+uvicorn
+pydantic
+pytest
+openpyxl
