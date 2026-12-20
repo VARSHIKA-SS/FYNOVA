@@ -1,0 +1,128 @@
+
+from pathlib import Path
+
+
+def generate_financial_impact_report(
+    raw_metrics: dict,
+    cleaned_metrics: dict,
+    cleaning_report: dict,
+    output_path: str = "reports/financial_impact_report.md",
+) -> Path:
+    """Generate a Markdown report comparing raw and cleaned retail data."""
+
+    sales_reduction = (
+        raw_metrics["gross_sales"] - cleaned_metrics["gross_sales"]
+    )
+
+    impact_percentage = (
+        sales_reduction / raw_metrics["gross_sales"] * 100
+        if raw_metrics["gross_sales"] != 0
+        else 0
+    )
+
+    records_removed = (
+        raw_metrics["total_records"]
+        - cleaned_metrics["total_records"]
+    )
+
+    report_path = Path(output_path)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+
+    report_content = f"""# FYNOVA — Financial Impact Report
+
+## 1. Executive Summary
+
+FYNOVA evaluated the financial impact of cleaning the Online Retail II
+transaction dataset.
+
+- Original records: {raw_metrics["total_records"]:,}
+- Cleaned records: {cleaned_metrics["total_records"]:,}
+- Records removed: {records_removed:,}
+- Raw calculated gross sales: £{raw_metrics["gross_sales"]:,.2f}
+- Cleaned calculated gross sales: £{cleaned_metrics["gross_sales"]:,.2f}
+- Calculated sales reduction: £{sales_reduction:,.2f}
+- Sales impact percentage: {impact_percentage:.2f}%
+
+The calculated sales total decreased after the cleaning process.
+
+This difference is a data-processing impact, not a confirmed accounting
+loss or change in business profit.
+
+## 2. Raw vs Cleaned Financial Metrics
+
+| Metric | Raw Dataset | Cleaned Dataset |
+|---|---:|---:|
+| Gross Sales | £{raw_metrics["gross_sales"]:,.2f} | £{cleaned_metrics["gross_sales"]:,.2f} |
+| Valued Returns | £{raw_metrics["returns_value"]:,.2f} | £{cleaned_metrics["returns_value"]:,.2f} |
+| Net Sales | £{raw_metrics["net_sales"]:,.2f} | £{cleaned_metrics["net_sales"]:,.2f} |
+| Sales Records | {raw_metrics["sales_records"]:,} | {cleaned_metrics["sales_records"]:,} |
+| Invalid Sales Records | {raw_metrics["invalid_sales_records"]:,} | {cleaned_metrics["invalid_sales_records"]:,} |
+| Cancelled Records | {raw_metrics["cancelled_records"]:,} | {cleaned_metrics["cancelled_records"]:,} |
+| Return Records | {raw_metrics["return_records"]:,} | {cleaned_metrics["return_records"]:,} |
+| Unvalued Adjustments | {raw_metrics["unvalued_adjustment_records"]:,} | {cleaned_metrics["unvalued_adjustment_records"]:,} |
+| Total Records | {raw_metrics["total_records"]:,} | {cleaned_metrics["total_records"]:,} |
+
+## 3. Data Cleaning Breakdown
+
+| Cleaning Operation | Records |
+|---|---:|
+| Exact duplicates removed | {cleaning_report["exact_duplicates_removed"]:,} |
+| Cancelled records excluded | {cleaning_report["cancelled_records_excluded"]:,} |
+| Invalid-price sales excluded | {cleaning_report["invalid_price_sales_excluded"]:,} |
+| Return records preserved | {cleaning_report["return_records_preserved"]:,} |
+| Returns with invalid prices | {cleaning_report["returns_with_invalid_prices"]:,} |
+| Missing customer IDs preserved | {cleaning_report["missing_customer_ids_preserved"]:,} |
+| Missing descriptions filled | {cleaning_report["missing_descriptions_filled"]:,} |
+
+## 4. Business Rules
+
+- Exact duplicate rows are removed.
+- Cancelled invoices are excluded from sales analysis.
+- Sales require positive quantity and positive unit price.
+- Negative-quantity records are classified as return or adjustment records.
+- Returns with positive prices can be valued.
+- Negative-quantity records with zero or invalid prices are classified
+  as unvalued adjustments.
+- Missing customer IDs are preserved.
+- Missing descriptions are replaced with "Unknown Product".
+
+## 5. Interpretation
+
+The cleaning pipeline removed {records_removed:,} records.
+
+The calculated gross sales decreased by £{sales_reduction:,.2f},
+representing {impact_percentage:.2f}% of raw calculated gross sales.
+
+The raw and cleaned metrics use the same sales calculation rules.
+The raw financial calculation already excludes cancelled invoices.
+Therefore, the sales difference should not be interpreted as the
+direct financial effect of cancelled invoices alone.
+
+## 6. Limitations
+
+- The analysis uses transaction data and explicit cleaning rules.
+- The financial impact reflects data-processing decisions.
+- Zero-priced negative-quantity records cannot be assigned a reliable
+  monetary return value using the available unit price.
+- Their exact accounting meaning requires further investigation.
+- Missing customer IDs may limit customer-level analysis.
+- The results are not audited financial statements.
+- Currency is displayed as GBP based on the dataset context and
+  should be verified against the source documentation.
+
+## 7. Conclusion
+
+FYNOVA provides a reproducible comparison of financial metrics
+before and after data cleaning.
+
+The analysis makes data quality decisions visible and quantifies
+their impact, while identifying records that require further
+business interpretation.
+
+---
+Generated by FYNOVA Financial Impact Analysis.
+"""
+
+    report_path.write_text(report_content, encoding="utf-8")
+
+    return report_path
